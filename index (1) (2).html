@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>رَتِّلْ | Rattil</title>
+<meta name="claude:search" content="A bilingual Arabic and English demo app for Quran memorization and Tajweed circles. Teachers manage circles, requests and recitation progress; students join and follow their sessions.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FAF8F5;--card:#fff;--line:#EAE4DC;--brand:#2D5A4C;--gold:#C59B5F;--text:#2C2C2C;--mute:#746d65;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{--bg:#17201d;--card:#1f2a26;--line:#35433e;--brand:#8cc0ae;--text:#eee9e1;--mute:#aaa398;--on:#10201a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.7 'IBM Plex Sans Arabic',sans-serif}
+main,nav{max-width:760px;margin:auto;padding:14px 16px}nav{display:flex;gap:6px;flex-wrap:wrap}
+h1,h2,h3{font-family:Amiri,serif;line-height:1.4;margin:16px 0 8px}h1{font-size:1.6rem;color:var(--brand)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.live{border:2px solid var(--gold)}.m{color:var(--mute);font-size:.9rem}
+button,input,select,textarea{font:inherit;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 12px}
+button{cursor:pointer}.p{background:var(--brand);border-color:var(--brand);color:var(--on)}
+input,select,textarea{width:100%;margin:4px 0}input[type=checkbox]{width:auto;margin:0 6px}.logo{font:700 1.3rem Amiri,serif;color:var(--brand);width:100%;display:flex;gap:8px;align-items:center}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.b{border:1px solid var(--gold);border-radius:20px;padding:0 9px;font-size:.8rem}
+.auth{max-width:400px;margin:auto;text-align:center}.auth .r{justify-content:center}.auth label{display:block;text-align:start}.ph{display:flex;gap:6px}.ph select{width:auto}a{color:var(--brand);cursor:pointer;text-decoration:underline;font-size:.9rem}.lang{margin-inline-start:auto;font-size:.8rem;padding:2px 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:20px;padding:3px}.seg button{border:0;border-radius:20px;padding:3px 18px}.tag{font-family:Amiri,serif;color:var(--gold);margin:-6px 0 12px}.w{width:100%}.box{max-height:55vh;overflow:auto}.q{font:1.45rem/2.7 "Amiri Quran",Amiri,serif;text-align:justify}.chat{max-height:180px;overflow:auto}
+</style></head><body><nav id="nav"></nav><main id="app"></main>
+<script>
+/* i18n: [Arabic, English] */
+const T={home:['الرئيسية','Home'],teacher:['المعلم','Teacher'],student:['الطالب','Student'],room:['المقرأة','Maqraa'],circle:['صفحة الحلقة','Circle page'],
+hero:['حلقتك القرآنية، منظَّمة بسكينة','Your Quran circle, calmly organised'],sub:['للمعلمين المستقلين وطلابهم وأولياء الأمور','For independent teachers, their students and parents'],
+s1:['أنشئ حلقتك','Set up your circle'],s2:['شارك الرابط مع المتعلمين','Invite learners with a link'],s3:['أدر جلسات التلاوة','Run recitation sessions'],s4:['تابع التقدم','Track progress'],
+note:['المنصة لتنظيم الحلقات والتلاوة والمتابعة والاشتراكات، وليست جهة إفتاء أو إجازة. هذه نسخة تجريبية: الصوت والدفع غير موصولين.','This platform organises circles, recitation, tracking and subscriptions; it does not issue fatwas or ijazahs. Demo: audio and payments are not connected.'],
+inst:['استفسار المراكز والمؤسسات','Centre or school inquiry'],name:['الاسم','Name'],contact:['البريد أو الهاتف','Email or phone'],send:['إرسال','Send'],saved:['حُفظ في هذه النسخة التجريبية','Saved in this demo'],
+welcome:['أهلًا بك. نمضي خطوة خطوة، ومن تأخر فلا حرج.','Welcome. We go step by step, and there is no blame for going slowly.'],
+std:['اشتراك عادي','Standard'],sup:['اشتراك داعم','Supporter'],sch:['طلب منحة','Request scholarship'],
+q1:['فاتتني جلسة؟','Missed a session?'],a1:['تجد تسجيلها في صفحة الطالب.','Its recording appears in the student page.'],q2:['ما المستوى المطلوب؟','What level do I need?'],a2:['يكفي أن تقرأ من المصحف.','Being able to read from the mushaf is enough.'],q3:['كم وقتًا يوميًا؟','Daily time?'],a3:['نحو ٢٠ دقيقة.','About 20 minutes.'],
+today:['اليوم','Today'],circles:['حلقاتي','My circles'],subs:['الطلبات','Requests'],reports:['التقارير','Reports'],
+next:['الجلسة القادمة: اليوم ٨ مساءً','Next session: today, 8 PM'],enter:['دخول المجلس','Enter room'],active:['مشتركون نشطون','Active subscribers'],
+approve:['قبول','Approve'],pending:['بانتظار الموافقة','Pending'],ok:['نشط','Active'],expired:['منتهٍ','Expired'],receipt:['إيصال يدوي','Manual receipt'],waiver:['منحة','Waiver'],card:['بطاقة','Card'],
+copy:['نسخ','Copy'],copied:['تم النسخ','Copied'],add:['إنشاء حلقة','Create circle'],title:['اسم الحلقة','Circle title'],sched:['الموعد','Schedule'],price:['السعر الشهري ($)','Monthly price ($)'],rough:['ملاحظاتك الأولية','Your rough notes'],draft:['صغ رسالة ترحيب ومراحل (تجريبي)','Draft welcome and stages (mock)'],stages:['المراحل (سطر لكل مرحلة)','Stages (one per line)'],
+mute:['كتم','Mute'],unmute:['تشغيل الميكروفون','Unmute'],hand:['رفع اليد','Raise hand'],mushaf:['المصحف','Mushaf'],leave:['خروج','Leave'],grade:['رصد سريع (للمعلم)','Quick grading (teacher)'],
+present:['حاضر','Present'],absent:['غائب','Absent'],excused:['معذور','Excused'],mastered:['متقن','Mastered'],good:['جيد','Good'],needs:['يحتاج مراجعة','Needs review'],range:['من سورة وآية إلى سورة وآية','From and to (surah, ayah)'],tnote:['ملاحظة','Note'],save:['حفظ','Save'],rec:['رابط التسجيل','Recording link'],
+wird:['الورد الحالي','Current wird'],past:['التسجيلات السابقة','Past recordings'],locked:['يلزم اشتراك نشط لدخول المجلس.','An active subscription is needed to enter the room.'],asst:['عرض كطالب','View as']};
+const C=[{id:'tajweed',t:['حلقة التجويد الشهرية','Monthly Tajweed circle'],s:['الأحد والأربعاء ٨ مساءً','Sun and Wed, 8 PM'],p:20,st:[['مخارج الحروف: نطق أوضح','Articulation points: clearer pronunciation'],['أحكام النون والميم: تلاوة أضبط','Noon and meem rules: more accurate recitation'],['المدود: إيقاع متقن','Madd: measured rhythm']]},
+{id:'amma',t:['تحدي جزء عمّ (٣٠ يومًا)','Juz Amma challenge (30 days)'],s:['يوميًا بعد الفجر','Daily after Fajr'],p:12,st:[['من الناس إلى الضحى','An-Nas to Ad-Duha'],['من الليل إلى النبأ','Al-Layl to An-Naba']]}];
+let D={lang:0,circles:C,subs:[{n:['مريم','Maryam'],m:'waiver',s:'pending'},{n:['يوسف','Yusuf'],m:'receipt',s:'pending'},{n:['آدم','Adam'],m:'card',s:'ok'},{n:['سارة','Sara'],m:'card',s:'expired'}],logs:{},rec:[['https://example.com/session-1']],me:2};
+try{D=Object.assign(D,JSON.parse(localStorage.halaqah||'{}'))}catch(e){}
+/* auth adapter: replace with Supabase Phone OTP and the Telegram Login Widget */
+const Auth={phone:(p,x)=>({id:'u1',phoneNumber:p,authProvider:'phone',verificationStatus:'mock',...x}),telegram:x=>({id:'u2',telegramUsername:'rattil_demo',authProvider:'telegram',verificationStatus:'mock',...x,fullName:x.fullName||'Demo User'})};
+let F={role:'teacher',mode:'in',name:'',bio:'',cc:'+212',ph:''};
+const A=(a,e)=>D.lang?e:a;
+function enter(kind){const up=F.mode=='up';if(up&&!F.name.trim())return $('fn').focus();const x={role:F.role,fullName:up?F.name.trim():'',bio:F.bio};
+if(kind=='phone'){const n=F.ph.replace(/\D/g,'');if(n.length<6||n.length>14)return $('ph').focus();D.user=Auth.phone(F.cc+n,x)}else D.user=Auth.telegram(x);
+D.role=F.role;go('room');msg=A('تم الدخول (محاكاة التحقق)','Signed in (simulated verification)');draw()}
+const logo=`<svg width="56" height="56" viewBox="0 0 32 32" fill="none" stroke="#2D5A4C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 30V15Q6 6 16 2Q26 6 27 15V30"/><path d="M16 13v12M12.5 16v6M19.5 16v6M9.5 18v2M22.5 18v2" stroke="#C59B5F"/></svg>`;
+const field=(id,key,label,type='text')=>`<label>${label}<input id="${id}" type="${type}" value="${esc(F[key])}" oninput="F.${key}=this.value"></label>`;
+let Q=null,NM=[],qs=1,qe='',voice=false;
+const API='https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/';
+function load(){qe='';Promise.all([fetch(API+'editions/ara-quranwarsh.min.json').then(r=>{if(!r.ok)throw 0;return r.json()}),fetch(API+'info.json').then(r=>r.json()).catch(()=>null)]).then(([q,i])=>{Q=q.quran;NM=i?i.chapters.map(c=>c.arabicname):[];paint()}).catch(()=>{qe=1;paint()})}
+function paint(){const el=$('mus');if(!el)return;if(qe){el.innerHTML=`<p class="m">${A('تعذّر تحميل المصحف هنا. يعمل بعد النشر على Vercel مع اتصال بالإنترنت.','The mushaf could not load here. It works once deployed on Vercel.')}</p>${btn(A('إعادة المحاولة','Retry'),'load();paint()')}`;return}
+if(!Q){el.innerHTML='<p class="m">…</p>';return}
+$('sur').innerHTML=Array.from({length:114},(_,i)=>`<option value="${i+1}" ${i+1==qs?'selected':''}>${i+1}. ${esc(NM[i]||'سورة')}</option>`).join('');
+el.innerHTML=`<div class="q" dir="rtl" lang="ar">${Q.filter(v=>v.chapter==qs).map(v=>esc(v.text)+' <span class="m">﴿'+v.verse.toLocaleString('ar-EG')+'﴾</span>').join(' ')}</div>`}
+const msgs=()=>(D.chat||[]).map(c=>`<div><b>${esc(c.who)}:</b> ${esc(c.x)}</div>`).join('')||`<span class="m">${A('لا رسائل بعد','No messages yet')}</span>`;
+function say(){const x=$('cx').value.trim();if(!x)return;(D.chat=D.chat||[]).push({who:t(D.role=='teacher'?'teacher':'student'),x});$('cx').value='';$('chat').innerHTML=msgs();keep()}
+function keep(){try{localStorage.halaqah=JSON.stringify(D)}catch(e){}}
+let V='home',tab='today',cur=0,muted=true,hand=false,mush=false,msg='';
+const t=k=>T[k][D.lang],L=a=>a[D.lang],$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const btn=(label,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${label}</button>`,card=(h,cls='')=>`<div class="c ${cls}">${h}</div>`,inp=(id,l)=>`<label>${t(l)}<input id="${id}"></label>`;
+function go(v){if(v=='teacher'||v=='student')D.role=v;V=v;msg='';draw();scrollTo(0,0)}
+function request(tier){D.subs.push({n:[tier=='sch'?'طلب منحة جديد':'مشترك جديد',tier=='sch'?'New scholarship request':'New subscriber'],m:tier=='sch'?'waiver':'receipt',s:'pending'});msg=t('saved');draw()}
+function copy(x){navigator.clipboard?.writeText(x).then(()=>{msg=t('copied');draw()}).catch(()=>{})}
+function report(i){const g=D.logs[i]||{},n=L(D.subs[i].n),r=g.r?t(g.r):'—';return D.lang?`Dear ${n}, thank you for your effort this month. Latest rating: ${r}. Keep going, a little every day.`:`${n}، بارك الله في سعيك هذا الشهر. آخر تقييم: ${r}. واصل ولو بالقليل كل يوم.`}
+function mock(){const n=$('rough').value.trim();$('wel').value=t('welcome')+(n?' '+n:'');$('stg').value=D.lang?'Foundations\nGuided recitation\nReview':'التأسيس\nالتلاوة الموجهة\nالمراجعة'}
+function add(){const n=$('ct').value.trim();if(!n)return $('ct').focus();D.circles.push({id:'c'+D.circles.length,t:[n,n],s:[$('cs').value,$('cs').value],p:+$('cp').value||0,w:$('wel').value,sc:$('csc').checked,st:$('stg').value.split('\n').filter(Boolean).map(x=>[x,x])});msg=t('saved');draw()}
+function grade(i){D.logs[i]={a:$('a'+i).value,r:$('r'+i).value,q:$('q'+i).value,n:$('n'+i).value};msg=t('saved');draw()}
+const sel=(id,keys,v)=>`<select id="${id}">${keys.map(k=>`<option value="${k}" ${k==v?'selected':''}>${t(k)}</option>`).join('')}</select>`;
+const views={
+home:()=>`<div class="c auth">${logo}<h1 style="margin:0">رَتِّلْ | Rattil</h1><p class="tag" lang="ar">﴿وَرَتِّلِ ٱلْقُرْءَانَ تَرْتِيلًا﴾</p><div class="seg">${['teacher','student'].map(r=>btn(t(r),`F.role='${r}';draw()`,F.role==r?'p':'')).join('')}</div>
+${F.mode=='up'?field('fn','name',A('الاسم الكامل','Full name'))+(F.role=='teacher'?field('fb','bio',A('نبذة (اختياري)','Bio (optional)')):''):''}
+<div class="ph" dir="ltr" style="margin-top:12px"><select aria-label="${A('رمز البلد','Country code')}" onchange="F.cc=this.value">${['+212','+966','+971','+20','+44','+1'].map(c=>`<option ${c==F.cc?'selected':''}>${c}</option>`).join('')}</select><input id="ph" type="tel" aria-label="${A('رقم الهاتف','Phone')}" placeholder="600 000 000" value="${esc(F.ph)}" oninput="F.ph=this.value"></div>
+${btn(F.mode=='up'?A('إنشاء الحساب','Create account'):A('دخول','Sign in'),"enter('phone')",'p w')}<p><a onclick="enter('tg')">✈ ${A('المتابعة بتيليجرام','Continue with Telegram')}</a> · <a onclick="F.mode=F.mode=='up'?'in':'up';draw()">${F.mode=='up'?A('لدي حساب','I have an account'):A('حساب جديد','New account')}</a></p></div>
+<div class="auth"><p>${A('ادعم المشروع بـ','Support the project with')}</p><div class="r">${[5,10,25].map(v=>btn('$'+v,`msg=A('شكرًا لك. الدفع غير مفعّل في هذه النسخة.','Thank you. Payments are not active yet.');draw()`)).join('')}</div>
+<p><a onclick="D.role=F.role;go('room')">${A('معاينة سريعة','Demo')}</a> · <a onclick="cur=0;go('circle')">${A('حلقة نموذجية','Sample circle')}</a></p></div><details class="c auth"><summary>${A('للمؤسسات والمراكز','For institutions')}</summary>${inp('in','name')}${inp('ic','contact')}${btn(t('send'),"msg=t('saved');draw()")}</details>`,
+circle:()=>{const c=D.circles[cur];return `<h1>${esc(L(c.t))}</h1><p>${esc(c.w||t('welcome'))}</p><p class="m">${esc(L(c.s))}</p>${c.st.map((s,i)=>card(`<b>${i+1}.</b> ${esc(L(s))}`)).join('')}<div class="r">${btn(A('طلب الانضمام','Request to join'),"request('std')",'p')}${c.sc===false?'':btn(t('sch'),"request('sch')")}</div>${[1,2,3].map(i=>`<details class="c"><summary>${t('q'+i)}</summary>${t('a'+i)}</details>`).join('')}`},
+teacher:()=>{let h=`<div class="r">${['today','circles','subs','reports'].map(k=>btn(t(k),`tab='${k}';msg='';draw()`,tab==k?'p':'')).join('')}</div>`;
+if(tab=='today')h+=card(`<h3>${t('next')}</h3>${btn(t('enter'),"go('room')",'p')}`,'live')+card(`${t('active')}: <b>${D.subs.filter(s=>s.s=='ok').length}</b>`);
+if(tab=='circles')h+=D.circles.map((c,i)=>card(`<b>${esc(L(c.t))}</b><div class="r">${btn(t('circle'),`cur=${i};go('circle')`)}${btn(t('copy')+' /c/'+c.id,`copy('/c/${c.id}')`)}</div>`)).join('')+card(`<h3>${t('add')}</h3>${inp('ct','title')}${inp('cs','sched')}${inp('cp','price')}<label><input type="checkbox" id="csc" checked>${D.lang?'Allow scholarship requests':'إتاحة طلبات المنح'}</label><label>${t('rough')}<textarea id="rough"></textarea></label>${btn(t('draft'),'mock()')}<textarea id="wel"></textarea><label>${t('stages')}<textarea id="stg" rows="3"></textarea></label>${btn(t('add'),'add()','p')}`);
+if(tab=='subs')h+=D.subs.map((s,i)=>card(`<div class="r"><b>${L(s.n)}</b><span class="m">${t(s.m)}</span><span class="b">${t(s.s)}</span>${s.s=='pending'?btn(t('approve'),`D.subs[${i}].s='ok';draw()`,'p'):''}</div>`)).join('');
+if(tab=='reports')h+=D.subs.map((s,i)=>s.s=='ok'?card(`<p>${esc(report(i))}</p>${btn(t('copy'),`copy(report(${i}))`)}`):'').join('');return h},
+room:()=>`<h2>${A('المقرأة','Maqraa')}</h2>${btn(voice?A('مغادرة الغرفة الصوتية','Leave voice room'):A('🎙 دخول الغرفة الصوتية','🎙 Join voice room'),'voice=!voice;draw()','p w')}
+${voice?card(`<p class="m">${A('محاكاة: الصوت غير موصول بعد.','Simulated: audio is not connected yet.')}</p><div class="r">${btn(t(muted?'unmute':'mute'),'muted=!muted;draw()')}${btn((hand?'✋ ':'')+t('hand'),'hand=!hand;draw()')}</div>`,'live'):''}
+${card(`<b>${A('المصحف برواية ورش','Mushaf, Warsh narration')}</b><select id="sur" aria-label="${A('السورة','Surah')}" onchange="qs=+this.value;paint()"></select><div id="mus" class="box"></div>`)}
+${card(`<b>${A('ملاحظاتي','My notes')}</b><textarea rows="3" oninput="D.notes=this.value;keep()">${esc(D.notes||'')}</textarea>`)}
+<details class="c"><summary>${A('لائحة الطالبات','Students')}</summary>${D.subs.map((s,i)=>{if(s.s!='ok')return'';const g=D.logs[i]||{};return D.role=='teacher'?`<h3>${L(s.n)}</h3>${sel('a'+i,['present','absent','excused'],g.a)}${sel('r'+i,['mastered','good','needs'],g.r)}<input id="q${i}" placeholder="${t('range')}" value="${esc(g.q||'')}"><input id="n${i}" placeholder="${t('tnote')}" value="${esc(g.n||'')}">${btn(t('save'),`grade(${i})`)}`:`<div>${L(s.n)}</div>`}).join('')}</details>
+${card(`<b>${A('الدردشة','Chat')}</b><div id="chat" class="chat">${msgs()}</div><input id="cx" aria-label="${A('رسالة','Message')}" onkeydown="if(event.key=='Enter')say()">${btn(t('send'),'say()')}`)}`,
+student:()=>{const s=D.subs[D.me],g=D.logs[D.me]||{},on=s.s=='ok';return `<label>${t('asst')}<select onchange="D.me=+this.value;draw()">${D.subs.map((x,i)=>`<option value="${i}" ${i==D.me?'selected':''}>${L(x.n)}</option>`).join('')}</select></label>`+card(`<h3>${t('next')}</h3>${on?btn(t('enter'),"go('room')",'p'):`<p><span class="b">${t(s.s)}</span> ${t('locked')}</p>${btn(t('circle'),"go('circle')")}`}`,'live')+(on?card(`<h3>${t('wird')}</h3>${esc(g.q||(D.lang?'Al-Fatihah 1–7':'الفاتحة ١–٧'))}<p>${g.r?t(g.r):''} ${esc(g.n||'')}</p>`)+`<h3>${t('past')}</h3>`+D.rec.map((r,i)=>card(`<span dir="ltr">${i+1}. ${esc(r[0])}</span>`)).join(''):'')}};
+function draw(){const h=document.documentElement;h.lang=D.lang?'en':'ar';h.dir=D.lang?'ltr':'rtl';
+$('nav').innerHTML=(V=='home'?'':['home','room','circle',D.role=='student'?'student':'teacher'].map(k=>btn(t(k),`go('${k}')`,V==k?'p':'')).join(''))+btn(D.lang?'AR':'EN','D.lang=1-D.lang;msg="";draw()','lang');
+$('app').innerHTML=(msg?`<p class="c" role="status">${msg}</p>`:'')+views[V]();if(V=='room')paint();
+try{localStorage.halaqah=JSON.stringify(D)}catch(e){}}
+draw();load();
+</script></body></html>
